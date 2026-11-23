@@ -1,3 +1,4 @@
+import { Button } from '#/components/ui/button';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/')({ component: Home });
@@ -9,6 +10,7 @@ function Home() {
             <p className="mt-4 text-lg">
                 Find your next watch with the few clicks of a button!
             </p>
+            <Button>Get Started</Button>
         </div>
     );
 }
