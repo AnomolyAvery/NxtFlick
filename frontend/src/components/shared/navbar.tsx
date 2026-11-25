@@ -11,6 +11,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
+import { ThemeToggle } from './theme-toggle';
 
 export function Navbar() {
     return (
@@ -24,7 +25,8 @@ export function Navbar() {
                     <span>NxtFlick.tv</span>
                 </Link>
 
-                <div className="hidden md:flex gap-2">
+                <div className="hidden items-center md:flex gap-2">
+                    <ThemeToggle />
                     <Button>Sign In</Button>
                     <Button variant={'outline'}>Sign Up</Button>
                 </div>
