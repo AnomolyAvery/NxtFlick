@@ -1,26 +1,28 @@
-import { Outlet, createRootRoute } from '@tanstack/react-router';
+import { Outlet, createRootRouteWithContext } from '@tanstack/react-router';
 
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import { TanStackDevtools } from '@tanstack/react-devtools';
 
 import '../styles.css';
-import { Container } from '#/components/elements/container';
-import { Navbar } from '#/components/shared/navbar';
 import { ThemeProvider } from '#/components/shared/theme-provider';
+import { Toaster } from '#/components/ui/sonner';
+import type { QueryClient } from '@tanstack/react-query';
+import { currentUserQueryOptions } from '#/lib/api/users';
 
-export const Route = createRootRoute({
-    component: RootComponent,
-});
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+    {
+        beforeLoad: async ({ context }) => ({
+            user: await context.queryClient.query(currentUserQueryOptions),
+        }),
+        component: RootComponent,
+    },
+);
 
 function RootComponent() {
     return (
         <ThemeProvider defaultTheme="dark" storageKey="nxtflick-ui-theme">
-            <header>
-                <Navbar />
-            </header>
-            <Container>
-                <Outlet />
-            </Container>
+            <Outlet />
+            <Toaster />
             <TanStackDevtools
                 config={{
                     position: 'bottom-right',

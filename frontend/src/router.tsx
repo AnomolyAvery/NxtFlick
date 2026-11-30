@@ -1,19 +1,21 @@
-import { createRouter as createTanStackRouter } from '@tanstack/react-router'
-import { routeTree } from './routeTree.gen'
+import { createRouter as createTanStackRouter } from '@tanstack/react-router';
+import { routeTree } from './routeTree.gen';
+import type { QueryClient } from '@tanstack/react-query';
 
-export function getRouter() {
-  const router = createTanStackRouter({
-    routeTree,
-    scrollRestoration: true,
-    defaultPreload: 'intent',
-    defaultPreloadStaleTime: 0,
-  })
+export function getRouter(queryClient: QueryClient) {
+    const router = createTanStackRouter({
+        routeTree,
+        scrollRestoration: true,
+        defaultPreload: 'intent',
+        context: { queryClient },
+        defaultPreloadStaleTime: 0,
+    });
 
-  return router
+    return router;
 }
 
 declare module '@tanstack/react-router' {
-  interface Register {
-    router: ReturnType<typeof getRouter>
-  }
+    interface Register {
+        router: ReturnType<typeof getRouter>;
+    }
 }
