@@ -22,8 +22,8 @@ import {
 import { ThemeToggle } from './theme-toggle';
 import type { User } from '#/lib/api/users';
 import { Avatar, AvatarFallback } from '../ui/avatar';
-import { useQueryClient } from '@tanstack/react-query';
-import { logout } from '#/lib/api/auth';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { logout, logoutMutationOptions } from '#/lib/api/auth';
 import { toast } from 'sonner';
 import { useState } from 'react';
 
@@ -122,24 +122,22 @@ function UserDropdown({ user }: { user: User }) {
     const router = useRouter();
     const navigate = useNavigate();
 
-    const [loading, setLoading] = useState(false);
-    async function handleSignout() {
-        setLoading(true);
-        try {
-            await logout(queryClient);
-
+    const { isPending, mutate: handleLogout } = useMutation({
+        ...logoutMutationOptions,
+        onSuccess: async () => {
             toast.success('Succesfully signed out!', {
                 description:
                     'You have been signed out of your account. Sign back in to continue...',
             });
             await router.invalidate();
             await navigate({ to: '/auth/sign-in' });
-        } catch (_) {
-            toast.error('Failed to signout! Please try again...');
-        } finally {
-            setLoading(false);
-        }
-    }
+        },
+        onError: (err) => {
+            toast.error('Oops! Failed to sign out...', {
+                description: err.message,
+            });
+        },
+    });
 
     return (
         <DropdownMenu>
@@ -158,15 +156,15 @@ function UserDropdown({ user }: { user: User }) {
             <DropdownMenuContent align="end" className={'w-56'}>
                 <DropdownMenuGroup>
                     <DropdownMenuLabel>Account</DropdownMenuLabel>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem render={<Link to="/dashboard" />}>
                         <HugeiconsIcon icon={DashboardBrowsingIcon} />
                         Dashboard
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                    onClick={() => handleSignout()}
-                    disabled={loading}
+                    onClick={() => handleLogout(queryClient)}
+                    disabled={isPending}
                 >
                     <HugeiconsIcon icon={LogoutIcon} />
                     Sign out

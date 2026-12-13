@@ -2,6 +2,14 @@ import { getAccessToken, setAccessToken } from './token';
 
 const BASE_PATH = 'http://localhost:8000/v1/';
 
+export type PaginatedResponse<T> = {
+    data: T[];
+    current_page: number;
+    limit: number;
+    total_results: number;
+    total_pages: number;
+};
+
 function request(
     path: string,
     options: RequestInit | undefined,

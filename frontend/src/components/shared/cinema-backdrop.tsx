@@ -14,52 +14,52 @@ type Item = {
 const ITEMS: Item[] = [
     {
         title: 'The Hunger Games: Sunrise on the Reaping',
-        poster: 'https://www.themoviedb.org/t/p/w1280/5ffVOGY3x3Sn3jovzvycJeizpks.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/5ffVOGY3x3Sn3jovzvycJeizpks.jpg',
     },
     {
         title: 'I Play Rocky',
-        poster: 'https://www.themoviedb.org/t/p/w1280/8q8AF8xvV1drhACtEL2Iti5gJ8P.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/8q8AF8xvV1drhACtEL2Iti5gJ8P.jpg',
     },
     {
         title: 'Blade Runner 2099',
-        poster: 'https://www.themoviedb.org/t/p/w1280/d8IKBDXQvj3d6clsjqydT4xcw14.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/d8IKBDXQvj3d6clsjqydT4xcw14.jpg',
     },
     {
         title: 'How to Get Away with Murder',
-        poster: 'https://www.themoviedb.org/t/p/w1280/bJs8Y6T88NcgksxA8UaVl4YX8p8.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/bJs8Y6T88NcgksxA8UaVl4YX8p8.jpg',
     },
 
     {
         title: 'Supernatural',
-        poster: 'https://www.themoviedb.org/t/p/w1280/8iixmfGx5EIFPdpNvB2JvI3VIqX.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/8iixmfGx5EIFPdpNvB2JvI3VIqX.jpg',
     },
     {
         title: 'Insidious: Out of the Further',
-        poster: 'https://www.themoviedb.org/t/p/w1280/4tTrW9dXCByS5wt2pXVWb58zNjz.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/4tTrW9dXCByS5wt2pXVWb58zNjz.jpg',
     },
     {
         title: 'The Mentalist',
-        poster: 'https://www.themoviedb.org/t/p/w1280/k0kMdO52LpC5JWgd0uWEH7gqcCe.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/k0kMdO52LpC5JWgd0uWEH7gqcCe.jpg',
     },
     {
         title: 'Jurassic World',
-        poster: 'https://www.themoviedb.org/t/p/w1280/bkXjL03yWPmiuFqxWEp4zSYVZBY.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/bkXjL03yWPmiuFqxWEp4zSYVZBY.jpg',
     },
     {
         title: 'Focker In-Law',
-        poster: 'https://www.themoviedb.org/t/p/w1280/iHJhSfqFpDMOyeMc6h6BOeHxse2.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/iHJhSfqFpDMOyeMc6h6BOeHxse2.jpg',
     },
     {
         title: 'House of Cards',
-        poster: 'https://www.themoviedb.org/t/p/w1280/hKWxWjFwnMvkWQawbhvC0Y7ygQ8.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/hKWxWjFwnMvkWQawbhvC0Y7ygQ8.jpg',
     },
     {
         title: 'Furious 7',
-        poster: 'https://www.themoviedb.org/t/p/w1280/wurKlC3VKUgcfsn0K51MJYEleS2.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/wurKlC3VKUgcfsn0K51MJYEleS2.jpg',
     },
     {
         title: 'Person of Interest',
-        poster: 'https://www.themoviedb.org/t/p/w1280/f8aIvYk5h7Z8EP3dinCmVgQFYow.jpg',
+        poster: 'https://www.themoviedb.org/t/p/w500/f8aIvYk5h7Z8EP3dinCmVgQFYow.jpg',
     },
 ];
 

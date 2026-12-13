@@ -1,4 +1,4 @@
-import { CinemaBackdrop } from '#/components/auth/cinema-backdrop';
+import { CinemaBackdrop } from '#/components/shared/cinema-backdrop';
 import { FlimSlateIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {

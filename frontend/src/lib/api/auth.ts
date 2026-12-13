@@ -1,7 +1,7 @@
 import z from 'zod';
 import { apiFetch } from './fetch';
 import { setAccessToken } from './token';
-import type { QueryClient } from '@tanstack/react-query';
+import { mutationOptions, type QueryClient } from '@tanstack/react-query';
 import { currentUserQueryOptions } from './users';
 
 export const loginSchema = z.object({
@@ -29,6 +29,10 @@ export async function login(
 
     return response;
 }
+
+export const logoutMutationOptions = mutationOptions({
+    mutationFn: logout,
+});
 
 export async function logout(queryClient: QueryClient) {
     await apiFetch<void>('auth/logout', {

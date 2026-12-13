@@ -4,7 +4,7 @@ import { Input } from '../ui/input';
 import { useFieldContext } from '#/lib/forms';
 
 type TextFieldProps = {
-    label: string;
+    label?: string;
     placeholder?: string;
     type?: HTMLInputTypeAttribute;
 };
@@ -17,7 +17,7 @@ export function TextField({ label, placeholder, type }: TextFieldProps) {
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            {label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
             <Input
                 id={field.name}
                 name={field.name}

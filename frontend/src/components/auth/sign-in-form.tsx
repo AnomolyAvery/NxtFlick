@@ -10,6 +10,7 @@ import { ApiError } from '#/lib/api/fetch';
 import { setAccessToken } from '#/lib/api/token';
 import { useQueryClient } from '@tanstack/react-query';
 import { currentUserQueryOptions } from '#/lib/api/users';
+import { toast } from 'sonner';
 
 export function SignInForm() {
     const [error, setError] = useState<string | null>(null);
@@ -29,6 +30,10 @@ export function SignInForm() {
 
             try {
                 const { access_token } = await login(value);
+
+                toast.success('Welcome back!', {
+                    description: 'You have been signed in successfully...',
+                });
                 setAccessToken(access_token);
                 queryClient.removeQueries({
                     queryKey: currentUserQueryOptions.queryKey,
