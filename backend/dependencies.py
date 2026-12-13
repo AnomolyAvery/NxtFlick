@@ -15,7 +15,7 @@ def get_current_user(
 ) -> User:
     user_id = decode_token(token, "access")
     user = session.get(User, user_id) if user_id is not None else None
-    if user is None:
+    if user is None or user.id is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",

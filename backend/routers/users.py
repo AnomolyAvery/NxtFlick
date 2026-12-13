@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
-from models.user import User, UserCreate, UserUpdate, UserPublic
+from models.user import User, UserPublic
+from schemas.user import UserCreate, UserUpdate
 from database import SessionDep
 from dependencies import CurrentUser
 from sqlmodel import select
