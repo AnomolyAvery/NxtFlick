@@ -1,4 +1,7 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from typing import (
+    Literal
+)
 
 
 class Settings(BaseSettings):
@@ -13,6 +16,7 @@ class Settings(BaseSettings):
     tmdb_api_key: str
 
     cookie_secure: bool = False
+    cookie_mode: Literal["lax", "strict", "none"] = "lax"
     frontend_origin: str = "http://localhost:3000"
 
 

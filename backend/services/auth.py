@@ -29,7 +29,7 @@ class AuthService:
             max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
             httponly=True,
             secure=settings.cookie_secure,
-            samesite="lax",
+            samesite=settings.cookie_mode,
             path="/v1/auth"
         )
 
