@@ -202,7 +202,6 @@ class TMDBWatchProviderRegion(TMDBModel):
 
 class TMDBWatchProviders(TMDBModel):
     id: int | None = None
-    # keyed by ISO 3166-1 country code, e.g. "US"
     results: dict[str, TMDBWatchProviderRegion] = {}
 
 
@@ -330,7 +329,6 @@ class TMDBMovieDetails(TMDBModel):
     vote_average: float = 0.0
     vote_count: int = 0
 
-    # only present when requested via append_to_response
     credits: TMDBCredits | None = None
     watch_providers: TMDBWatchProviders | None = Field(
         default=None, alias="watch/providers"

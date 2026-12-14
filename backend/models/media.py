@@ -1,16 +1,16 @@
-from enum import Enum
+from typing import (
+    Literal
+)
 from datetime import datetime, date, UTC
-from sqlmodel import SQLModel, Field
+from sqlmodel import SQLModel, Field, Column, String
 
-
-class MediaType(str, Enum):
-    MOVIE = "movie"
-    TV = "tv"
+MediaType = Literal["movie", "tv"]
 
 
 class MediaBase(SQLModel):
     tmdb_id: int = Field(index=True)
-    type: MediaType = Field(index=True)
+    type: MediaType = Field(sa_column=Column(
+        String, index=True, nullable=False))
 
     name: str
     overview: str | None = None

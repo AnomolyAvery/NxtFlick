@@ -15,6 +15,7 @@ dependencies = [
     "pydantic-settings>=2.16.3",
     "pyjwt[crypto]>=2.15.1",
     "python-multipart>=0.0.34",
+    "redis[hiredis]>=8.2.1",
     "sqlmodel>=0.0.50",
     "tmdbsimple>=2.9.8",
 ]

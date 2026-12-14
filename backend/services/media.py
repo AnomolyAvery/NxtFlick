@@ -26,9 +26,9 @@ class MediaService:
 
     def create_media(self, media_type: MediaType | str, tmdb_id: int) -> Media:
         match media_type:
-            case MediaType.TV:
+            case "tv":
                 return self._create_tv(tmdb_id)
-            case MediaType.MOVIE:
+            case "movie":
                 return self._create_movie(tmdb_id)
             case _:
                 raise ValueError(
@@ -47,7 +47,7 @@ class MediaService:
 
         media = Media(
             tmdb_id=tmdb_id,
-            type=MediaType.TV,
+            type="tv",
             name=details.name,
             overview=details.overview,
             poster_path=details.poster_path,
@@ -75,7 +75,7 @@ class MediaService:
 
         media = Media(
             tmdb_id=tmdb_id,
-            type=MediaType.MOVIE,
+            type="movie",
             name=details.title,
             overview=details.overview,
             poster_path=details.poster_path,

@@ -17,7 +17,7 @@ def verify_password(password: str, hashed_password: str) -> bool:
     return password_hasher.verify(password, hashed_password)
 
 
-def create_token(user_id: int, token_type: TokenType, lifetime: timedelta) -> str:
+def _create_token(user_id: int, token_type: TokenType, lifetime: timedelta) -> str:
     payload: dict[str, Any] = {
         "sub": str(user_id),
         "type": token_type,
@@ -28,7 +28,7 @@ def create_token(user_id: int, token_type: TokenType, lifetime: timedelta) -> st
 
 
 def create_access_token(user_id: int) -> str:
-    return create_token(
+    return _create_token(
         user_id,
         token_type="access",
         lifetime=timedelta(minutes=settings.access_token_expire_minutes)
@@ -36,7 +36,7 @@ def create_access_token(user_id: int) -> str:
 
 
 def create_refresh_token(user_id: int) -> str:
-    return create_token(
+    return _create_token(
         user_id,
         token_type="refresh",
         lifetime=timedelta(days=settings.refresh_token_expire_days)
