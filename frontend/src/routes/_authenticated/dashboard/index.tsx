@@ -1,18 +1,10 @@
-import { EditWatchlistAction } from '#/components/media/edit-watchlist-action';
-import {
-    AddMediaTile,
-    MediaList,
-    MediaListItem,
-} from '#/components/media/media-list';
-import {
-    buildWatchlistQuery,
-    removeFromWatchlistMutationOptions,
-    updateWatchlistRatingMutationOptions,
-} from '#/lib/api/watchlist';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '#/components/ui/tabs';
+import { MyRecommendations } from '#/components/watchlist/my-recommendations';
+import { MyWatchlist } from '#/components/watchlist/my-watchlist';
+import { buildWatchlistQuery } from '#/lib/api/watchlist';
+import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 export const Route = createFileRoute('/_authenticated/dashboard/')({
     component: RouteComponent,
@@ -30,20 +22,6 @@ function RouteComponent() {
         ? items.reduce((sum, item) => sum + item.rating, 0) / items.length
         : null;
 
-    const { mutateAsync: updateRatingAsync } = useMutation({
-        ...updateWatchlistRatingMutationOptions,
-        onSuccess: () => refetch(),
-        onError: (err) =>
-            toast.error('Oops! Failed to update rating...', {
-                description: err.message,
-            }),
-    });
-
-    const { mutateAsync: removeFromListAsync } = useMutation({
-        ...removeFromWatchlistMutationOptions,
-        onSuccess: () => refetch(),
-    });
-
     return (
         <div className="space-y-6">
             <div>
@@ -57,38 +35,25 @@ function RouteComponent() {
                         ` · ${average.toFixed(1)} average rating`}
                 </p>
             </div>
-            <MediaList>
-                <li>
-                    <AddMediaTile />
-                </li>
-                {items?.map((item) => (
-                    <MediaListItem
-                        key={item.id}
-                        rating={item.rating}
-                        item={{
-                            name: item.media.name,
-                            poster_path: item.media.poster_path,
-                            release_date: item.media.release_date,
-                            type: item.media.type,
-                        }}
-                        action={
-                            <EditWatchlistAction
-                                itemName={item.media.name}
-                                currentRating={item.rating}
-                                onRemove={() =>
-                                    removeFromListAsync(item.media.id)
-                                }
-                                onSave={(rating) =>
-                                    updateRatingAsync({
-                                        mediaId: item.media.id,
-                                        rating,
-                                    })
-                                }
-                            />
-                        }
-                    />
-                ))}
-            </MediaList>
+            <Tabs defaultValue={'my_list'}>
+                <TabsList>
+                    <TabsTrigger value={'my_list'}>My Watchlist</TabsTrigger>
+                    <TabsTrigger value={'recommended'}>Recommended</TabsTrigger>
+                </TabsList>
+                <TabsContent value={'my_list'}>
+                    {items && <MyWatchlist page={page} />}
+                    {(!items || items.length === 0) && <p>No items found...</p>}
+                </TabsContent>
+                <TabsContent value={'recommended'}>
+                    {items && (
+                        <MyRecommendations
+                            watchlist={items ?? []}
+                            onWatchlistChange={refetch}
+                        />
+                    )}
+                    {!items && <p>Add items to 'My Watchlist' first!</p>}
+                </TabsContent>
+            </Tabs>
         </div>
     );
 }

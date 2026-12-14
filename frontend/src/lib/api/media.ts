@@ -8,7 +8,8 @@ export const searchMediaSchema = z.object({
 type SearchMediaInput = z.infer<typeof searchMediaSchema>;
 
 export type MediaSearchItem = {
-    tmdb_id: number;
+    id?: number;
+    tmdb_id?: number;
     media_type: 'tv' | 'movie';
     name: string;
     overview: string;
@@ -19,7 +20,7 @@ export type MediaSearchItem = {
     watchlist_media_id: number | null;
 };
 
-type MediaSearchResult = {
+export type MediaSearchResult = {
     results: MediaSearchItem[];
     page: number;
     total_pages: number;

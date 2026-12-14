@@ -118,11 +118,13 @@ function RouteComponent() {
                                 <AddWithRatingAction
                                     itemName={item.name}
                                     onSubmit={async (rating) => {
-                                        await addToListAsync({
-                                            media_type: item.media_type,
-                                            rating: rating,
-                                            tmdb_id: item.tmdb_id,
-                                        });
+                                        if (item.tmdb_id) {
+                                            await addToListAsync({
+                                                media_type: item.media_type,
+                                                rating: rating,
+                                                tmdb_id: item.tmdb_id,
+                                            });
+                                        }
                                     }}
                                 />
                             )

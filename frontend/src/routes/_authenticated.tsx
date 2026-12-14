@@ -106,7 +106,6 @@ function AuthenticatedLayout() {
                     </DropdownMenu>
                 </div>
             </nav>
-
             <Outlet />
         </Container>
     );
