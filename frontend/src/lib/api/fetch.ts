@@ -1,6 +1,6 @@
 import { getAccessToken, setAccessToken } from './token';
 
-const BASE_PATH = 'http://localhost:8000/v1/';
+const BASE_PATH = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/';
 
 export type PaginatedResponse<T> = {
     data: T[];
