@@ -1,10 +1,10 @@
 // src/components/auth/cinema-backdrop.tsx
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, MotionConfig, useReducedMotion } from 'motion/react';
 import Particles, { ParticlesProvider } from '@tsparticles/react';
 import type { Engine, ISourceOptions } from '@tsparticles/engine';
 
-type Item = {
+export type Item = {
     title: string;
     /** e.g. `https://image.tmdb.org/t/p/w342${poster_path}` */
     poster?: string;
@@ -83,8 +83,28 @@ const loadEngine = async (engine: Engine) => {
     await loadSlim(engine);
 };
 
-export function CinemaBackdrop({ items = ITEMS }: { items?: Item[] }) {
+export function CinemaBackdrop({
+    items: defaultItems = ITEMS,
+}: {
+    items?: Item[];
+}) {
     const reduceMotion = useReducedMotion();
+
+    const [items, setItems] = useState(defaultItems);
+    useEffect(() => {
+        const raw = localStorage.getItem('watchlist_posters');
+        if (!raw) return;
+
+        const posters = JSON.parse(raw) as Item[];
+
+        setItems([
+            ...posters.slice(0, defaultItems.length),
+            ...defaultItems.slice(
+                0,
+                Math.max(0, defaultItems.length - posters.length),
+            ),
+        ]);
+    }, [defaultItems]);
 
     const dust = useMemo<ISourceOptions>(
         () => ({

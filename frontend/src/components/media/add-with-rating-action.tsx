@@ -10,6 +10,7 @@ import {
     DialogTrigger,
 } from '../ui/dialog';
 import { MediaItemAction } from './media-list';
+import { toast } from 'sonner';
 
 export function RatingPicker({
     value,
@@ -41,7 +42,6 @@ export function RatingPicker({
 
 type AddWithRatingActionProps = {
     itemName: string;
-    /** Return the mutation promise; the dialog closes on success, stays open on failure */
     onSubmit: (rating: number) => Promise<unknown>;
 };
 
@@ -60,7 +60,7 @@ export function AddWithRatingAction({
             await onSubmit(rating);
             setOpen(false);
         } catch {
-            // keep the dialog open so the user can retry; surface a toast here if you have one
+            toast.error('An error occurred saving your submission!');
         } finally {
             setSubmitting(false);
         }

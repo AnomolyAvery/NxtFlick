@@ -36,7 +36,6 @@ export function EditWatchlistAction({
             await action();
             setOpen(false);
         } catch {
-            // keep open so the user can retry
         } finally {
             setBusy(false);
         }
@@ -47,7 +46,6 @@ export function EditWatchlistAction({
             open={open}
             onOpenChange={(next) => {
                 setOpen(next);
-                // Reset local state every time the dialog opens or closes
                 setRating(currentRating);
                 setConfirmingRemove(false);
             }}
