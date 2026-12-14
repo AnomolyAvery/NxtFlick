@@ -59,7 +59,10 @@ export function MyRecommendations({
     const items = data?.results;
 
     const watchlistByTmdbId = new Map(
-        watchlist.map((item) => [`${item.media.type}_${item.media.id}`, item]),
+        watchlist.map((item) => [
+            `${item.media.type}_${item.media.tmdb_id}`,
+            item,
+        ]),
     );
 
     return (
