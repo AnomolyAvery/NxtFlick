@@ -1,29 +1,24 @@
-from typing import (
-    Annotated
-)
-from collections import defaultdict
-from pydantic import ValidationError
+import random
+from collections import Counter
+from datetime import date
+from typing import Annotated
+
+import httpx
 from fastapi import Depends
-from services.tmdb import TMDBService, TMDBServiceDep
+from pydantic import ValidationError
+from redis import Redis
+
+from dependencies import RedisDep
 from schemas.recommendations import RecommendationsResponse, WatchlistSeed
 from schemas.tmdb import TMDBMediaSearchResult
-from datetime import date
-from concurrent.futures import ThreadPoolExecutor
-from dependencies import RedisDep
-from redis import Redis
-import random
-import httpx
+from services.tmdb import TMDBService, TMDBServiceDep
 
 MIN_WATCHLIST_ITEMS = 10
-RECENT_SEEDS = 2
-SAMPLED_SEEDS = 5
+MIN_SEED_RATING = 4
+NUM_SEEDS = 6
 MAX_RESULTS = 20
 MIN_VOTE_COUNT = 50
-MIN_SEED_RATING = 4
-RRF_K = 10
-RECOMMENDATIONS_TTL = 604800
-
-Candidate = tuple[int, TMDBMediaSearchResult]
+CACHE_TTL = 604800  # 7 days
 
 
 class RecommendationService:
@@ -31,132 +26,69 @@ class RecommendationService:
         self.tmdb = tmdb
         self.redis = redis
 
-    def weekly(
-        self,
-        user_id: int,
-        watchlist: list[WatchlistSeed],
-    ) -> RecommendationsResponse:
-        week = self.current_week()
-        cache_key = self._cache_key(user_id, week)
+    def weekly(self, user_id: int, watchlist: list[WatchlistSeed]) -> RecommendationsResponse:
+        week = self._current_week()
+        cache_key = f"recommendations:v2:{user_id}:{week}"
 
         cached = self.redis.get(cache_key)
-
         if cached is not None:
-            try:
-                return RecommendationsResponse.model_validate_json(cached)
-            except ValidationError:
-                self.redis.delete(cache_key)
+            return RecommendationsResponse.model_validate_json(cached)
 
-        if len(watchlist) < MIN_WATCHLIST_ITEMS:
-            return RecommendationsResponse(
-                source="trending",
-                week=week,
-                results=self._trending(),
-            )
+        if len(watchlist) >= MIN_WATCHLIST_ITEMS:
+            results = self._personalized(user_id, week, watchlist)
+            if results:
+                response = RecommendationsResponse(
+                    source="personalized", week=week, results=results
+                )
+                self.redis.setex(cache_key, CACHE_TTL,
+                                 response.model_dump_json())
+                return response
 
-        rng = random.Random(f"{user_id}-{week}")
-        results = self._personalized(watchlist, rng)
-
-        if not results:
-            return RecommendationsResponse(
-                source="trending",
-                week=week,
-                results=self._trending(),
-            )
-
-        response = RecommendationsResponse(
-            source="personalized",
-            week=week,
-            results=results,
+        return RecommendationsResponse(
+            source="trending", week=week, results=self._trending()
         )
-
-        self.redis.setex(
-            cache_key,
-            RECOMMENDATIONS_TTL,
-            response.model_dump_json(),
-        )
-
-        return response
 
     # Internals
 
     @staticmethod
-    def current_week(today: date | None = None) -> str:
-        iso = (today or date.today()).isocalendar()
+    def _current_week() -> str:
+        iso = date.today().isocalendar()
         return f"{iso.year}-W{iso.week:02d}"
 
     @staticmethod
     def _is_useable(item: TMDBMediaSearchResult) -> bool:
         return bool(item.poster_path) and item.vote_count >= MIN_VOTE_COUNT
 
-    @staticmethod
-    def _pick_seeds(watchlist: list[WatchlistSeed], rng: random.Random) -> list[WatchlistSeed]:
-        eligble = [
-            item for item in watchlist
-            if item.rating >= MIN_SEED_RATING
-        ]
-        recent = eligble[:RECENT_SEEDS]
-        recent_ids = {(item.media_type, item.tmdb_id) for item in recent}
+    def _personalized(
+        self, user_id: int, week: str, watchlist: list[WatchlistSeed]
+    ) -> list[TMDBMediaSearchResult]:
+        liked = [w for w in watchlist if w.rating >= MIN_SEED_RATING]
 
-        remaining = [
-            item for item in eligble
-            if (item.media_type, item.tmdb_id) not in recent_ids
-        ]
+        rng = random.Random(f"{user_id}-{week}")
+        seeds = rng.sample(liked, min(NUM_SEEDS, len(liked)))
 
-        sampled: list[WatchlistSeed] = []
-        for _ in range(min(SAMPLED_SEEDS, len(remaining))):
-            weights = [item.rating - 3 for item in remaining]
-            selected = rng.choices(remaining, weights=weights, k=1)[0]
-
-            sampled.append(selected)
-            remaining.remove(selected)
-
-        return recent + sampled
-
-    @staticmethod
-    def _cache_key(user_id: int, week: str) -> str:
-        return f"recommendations:v1:{user_id}:{week}"
-
-    def _fetch_candidates(self, seed: WatchlistSeed) -> list[Candidate]:
-        try:
-            response = self.tmdb.get_recommendations(
-                seed.media_type, seed.tmdb_id)
-        except (httpx.HTTPError, ValidationError):
-            return []
-
-        return [
-            (rank, r) for rank, r in enumerate(response.results) if self._is_useable(r)
-        ]
-
-    def _personalized(self, watchlist: list[WatchlistSeed], rng: random.Random) -> list[TMDBMediaSearchResult]:
-        seeds = self._pick_seeds(watchlist, rng)
-
-        owned = {
-            (item.media_type, item.tmdb_id)
-            for item in watchlist
-        }
-
-        with ThreadPoolExecutor(max_workers=len(seeds)) as pool:
-            responses = list(pool.map(self._fetch_candidates, seeds))
-
-        scores: dict[tuple[str, int], float] = defaultdict(float)
+        owned = {(w.media_type, w.tmdb_id) for w in watchlist}
+        counts: Counter[tuple[str, int]] = Counter()
         items: dict[tuple[str, int], TMDBMediaSearchResult] = {}
 
-        for seed, candidates in zip(seeds, responses):
-            seed_weight = seed.rating / 10
+        for seed in seeds:
+            try:
+                response = self.tmdb.get_recommendations(
+                    seed.media_type, seed.tmdb_id)
+            except (httpx.HTTPError, ValidationError):
+                continue
 
-            for rank, item in candidates:
+            for item in response.results:
                 key = (item.media_type, item.id)
-
-                if key in owned:
+                if key in owned or not self._is_useable(item):
                     continue
-
-                scores[key] += seed_weight / (RRF_K + rank)
+                counts[key] += 1  # +1 for every seed that recommends it
                 items[key] = item
 
+        # Most-recommended first, TMDB rating breaks ties
         ranked = sorted(
             items,
-            key=lambda k: (scores[k], items[k].vote_average),
+            key=lambda k: (counts[k], items[k].vote_average),
             reverse=True,
         )
 
@@ -167,7 +99,6 @@ class RecommendationService:
             response = self.tmdb.get_trending("week")
         except (httpx.HTTPError, ValidationError):
             return []
-
         return [r for r in response.results if self._is_useable(r)][:MAX_RESULTS]
 
 
@@ -175,5 +106,6 @@ def get_recommendation_service(tmdb: TMDBServiceDep, redis: RedisDep) -> Recomme
     return RecommendationService(tmdb=tmdb, redis=redis)
 
 
-RecommendationServiceDep = Annotated[RecommendationService, Depends(
-    get_recommendation_service)]
+RecommendationServiceDep = Annotated[
+    RecommendationService, Depends(get_recommendation_service)
+]
