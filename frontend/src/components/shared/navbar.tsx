@@ -77,41 +77,51 @@ export function Navbar({ user }: NavbarProps) {
                     )}
                 </div>
 
-                <DropdownMenu>
-                    <DropdownMenuTrigger
-                        className={'md:hidden'}
-                        openOnHover
-                        render={<Button variant={'ghost'} />}
-                    >
-                        <HugeiconsIcon icon={Menu01Icon} className="size-4" />
-                        <span className="sr-only">Open Menu</span>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuGroup>
-                            <DropdownMenuLabel>Account</DropdownMenuLabel>
-                            <DropdownMenuItem
-                                nativeButton={false}
-                                render={<Link to="/auth/sign-in" />}
+                <div className="md:hidden">
+                    {user ? (
+                        <UserDropdown user={user} />
+                    ) : (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger
+                                openOnHover
+                                render={<Button variant={'ghost'} />}
                             >
                                 <HugeiconsIcon
-                                    icon={LoginIcon}
+                                    icon={Menu01Icon}
                                     className="size-4"
                                 />
-                                <span>Sign In</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                                nativeButton={false}
-                                render={<Link to="/auth/sign-up" />}
-                            >
-                                <HugeiconsIcon
-                                    icon={UserAdd01Icon}
-                                    className="size-4"
-                                />
-                                <span>Sign Up</span>
-                            </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                                <span className="sr-only">Open Menu</span>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuGroup>
+                                    <DropdownMenuLabel>
+                                        Account
+                                    </DropdownMenuLabel>
+                                    <DropdownMenuItem
+                                        nativeButton={false}
+                                        render={<Link to="/auth/sign-in" />}
+                                    >
+                                        <HugeiconsIcon
+                                            icon={LoginIcon}
+                                            className="size-4"
+                                        />
+                                        <span>Sign In</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        nativeButton={false}
+                                        render={<Link to="/auth/sign-up" />}
+                                    >
+                                        <HugeiconsIcon
+                                            icon={UserAdd01Icon}
+                                            className="size-4"
+                                        />
+                                        <span>Sign Up</span>
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
+                </div>
             </Container>
         </nav>
     );
