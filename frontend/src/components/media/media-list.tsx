@@ -4,6 +4,11 @@ import { MediaPoster } from './media-poster';
 import { typeLabel } from '#/lib/api/media';
 import { Button } from '../ui/button';
 import { Link } from '@tanstack/react-router';
+import {
+    HoverCard,
+    HoverCardContent,
+    HoverCardTrigger,
+} from '../ui/hover-card';
 
 type MediaListProps = ComponentPropsWithoutRef<'ul'>;
 
@@ -23,6 +28,7 @@ export function MediaList({ children, className, ...props }: MediaListProps) {
 
 export type MediaItem = {
     name: string;
+    overview: string;
     poster_path: string | null;
     release_date: string | null;
     type: 'movie' | 'tv';
@@ -73,6 +79,7 @@ export function MediaListItem({
                 )}
             </div>
 
+            <MediaTitle name={item.name} overview={item.overview} />
             <p className="mt-2 text-sm text-muted-foreground">
                 {typeLabel[item.type]}
                 {item.release_date
@@ -81,6 +88,37 @@ export function MediaListItem({
             </p>
             {footer}
         </li>
+    );
+}
+
+export function MediaTitle({
+    name,
+    overview,
+}: {
+    name: string;
+    overview?: string | null;
+}) {
+    const title = (
+        <p
+            tabIndex={overview ? 0 : undefined}
+            className="mt-2 line-clamp-1 text-sm font-semibold"
+        >
+            {name}
+        </p>
+    );
+
+    if (!overview) return title;
+
+    return (
+        <HoverCard>
+            <HoverCardTrigger>{title}</HoverCardTrigger>
+            <HoverCardContent className="w-80">
+                <p className="text-sm font-semibold">{name}</p>
+                <p className="mt-1 line-clamp-6 text-sm text-muted-foreground">
+                    {overview}
+                </p>
+            </HoverCardContent>
+        </HoverCard>
     );
 }
 

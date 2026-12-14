@@ -49,10 +49,12 @@ export function MyWatchlist({ page = 1 }: MyWatchlistProps) {
                         poster_path: item.media.poster_path,
                         release_date: item.media.release_date,
                         type: item.media.type,
+                        overview: item.media.overview,
                     }}
                     action={
                         <EditWatchlistAction
                             itemName={item.media.name}
+                            itemOverview={item.media.overview}
                             currentRating={item.rating}
                             onRemove={() => removeFromListAsync(item.media.id)}
                             onSave={(rating) =>

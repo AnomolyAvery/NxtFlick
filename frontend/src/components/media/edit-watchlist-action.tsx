@@ -8,12 +8,13 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '../ui/dialog';
-import { MediaItemAction } from './media-list';
+import { MediaItemAction, MediaTitle } from './media-list';
 import { RatingPicker } from './add-with-rating-action';
 import { Button } from '../ui/button';
 
 type EditWatchlistActionProps = {
     itemName: string;
+    itemOverview: string;
     currentRating: number;
     onSave: (rating: number) => Promise<unknown>;
     onRemove: () => Promise<unknown>;
@@ -21,6 +22,7 @@ type EditWatchlistActionProps = {
 
 export function EditWatchlistAction({
     itemName,
+    itemOverview,
     currentRating,
     onSave,
     onRemove,
@@ -56,7 +58,9 @@ export function EditWatchlistAction({
 
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>{itemName}</DialogTitle>
+                    <DialogTitle>
+                        <MediaTitle name={itemName} overview={itemOverview} />
+                    </DialogTitle>
                     <DialogDescription>
                         Change your rating, or remove it from your list.
                     </DialogDescription>

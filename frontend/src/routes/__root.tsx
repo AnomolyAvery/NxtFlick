@@ -8,6 +8,7 @@ import { ThemeProvider } from '#/components/shared/theme-provider';
 import { Toaster } from '#/components/ui/sonner';
 import type { QueryClient } from '@tanstack/react-query';
 import { currentUserQueryOptions } from '#/lib/api/users';
+import { TooltipProvider } from '#/components/ui/tooltip';
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     {
@@ -21,7 +22,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootComponent() {
     return (
         <ThemeProvider defaultTheme="dark" storageKey="nxtflick-ui-theme">
-            <Outlet />
+            <TooltipProvider>
+                <Outlet />
+            </TooltipProvider>
             <Toaster />
             <TanStackDevtools
                 config={{

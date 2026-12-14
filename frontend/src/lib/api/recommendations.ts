@@ -1,9 +1,20 @@
 import { queryOptions } from '@tanstack/react-query';
 import { apiFetch } from './fetch';
-import type { MediaSearchResult } from './media';
+import type { MediaSearchItem } from './media';
+
+export const sourceLabels: Record<RecommendationOutput['source'], string> = {
+    personalized: 'Personalized',
+    trending: 'Trending',
+};
+
+export type RecommendationOutput = {
+    source: 'personalized' | 'trending';
+    week: string;
+    results: MediaSearchItem[];
+};
 
 function fetchRecommendations() {
-    return apiFetch<MediaSearchResult>('recommendations/weekly');
+    return apiFetch<RecommendationOutput>('recommendations/weekly');
 }
 
 export const recommendationsQueryOptions = queryOptions({
