@@ -18,6 +18,9 @@ class MediaService:
             type: MediaType,
             tmdb_id: int
     ) -> Media | None:
+        """
+            Find a media entry by it's TMDB type & ID
+        """
         media = self.session.exec(
             select(Media).where(Media.tmdb_id == tmdb_id, Media.type == type)
         ).first()
@@ -25,6 +28,10 @@ class MediaService:
         return media
 
     def create_media(self, media_type: MediaType | str, tmdb_id: int) -> Media:
+        """
+            Create a new media item by fetching
+            it's details from TMDB api via type and ID
+        """
         match media_type:
             case "tv":
                 return self._create_tv(tmdb_id)

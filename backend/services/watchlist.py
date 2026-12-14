@@ -14,6 +14,11 @@ class WatchlistService:
         self.session = session
 
     def list(self, user_id: int, page: int = 1, limit: int = 20) -> PaginatedResponse[MediaRatingWithMedia]:
+        """
+            Get a list of the user's media items on their watchlist with their rating,
+            filter by page and number of entries per page. 
+        """
+
         offset = (page - 1) * limit
 
         total_query = (
@@ -60,6 +65,10 @@ class WatchlistService:
             media: Media,
             rating: int
     ) -> MediaRatingWithMedia:
+        """
+           Add a media item to a user's watchlist with a rating 
+        """
+
         if user_id == 0:
             raise ValueError("user_id not provided")
 
@@ -102,11 +111,15 @@ class WatchlistService:
             media_id: int,
             rating: int
     ) -> MediaRating | None:
-        stmt = select(MediaRating).where(
+        """
+            Update a user's existing watchlist entry with a new rating
+        """
+        query = select(MediaRating).where(
             col(MediaRating.user_id) == user_id,
             col(MediaRating.media_id) == media_id,
         )
-        row = self.session.exec(stmt).first()
+
+        row = self.session.exec(query).first()
         if row is None:
             return None
 
@@ -122,6 +135,9 @@ class WatchlistService:
             user_id: int,
             media_id: int
     ) -> None:
+        """
+            Delete a user's watchlist entry, allowing them to readd it in the future
+        """
         media_rating = self.session.exec(
             select(MediaRating).where(
                 MediaRating.user_id == user_id,
@@ -141,14 +157,16 @@ class WatchlistService:
     def find_existing(
         self, user_id: int, items: List[tuple[str, int]]
     ) -> dict[tuple[str, int], int]:
-        """Maps (media_type, tmdb_id) -> media.id for items already in the user's list."""
+        """
+            Maps (media_type, tmdb_id) -> media.id for items already in the user's list.
+        """
         if not items:
             return {}
 
         wanted = set(items)
         tmdb_ids = {tmdb_id for _, tmdb_id in items}
 
-        stmt = (
+        query = (
             select(Media.type, Media.tmdb_id, Media.id)
             .join(MediaRating, col(MediaRating.media_id) == col(Media.id))
             .where(
@@ -159,7 +177,7 @@ class WatchlistService:
 
         return {
             (media_type, tmdb_id): media_id
-            for media_type, tmdb_id, media_id in self.session.exec(stmt)
+            for media_type, tmdb_id, media_id in self.session.exec(query)
             if media_id is not None and (media_type, tmdb_id) in wanted
         }
 

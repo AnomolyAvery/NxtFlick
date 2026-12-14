@@ -34,6 +34,9 @@ class AuthService:
         )
 
     def refresh_acccess(self) -> Token | None:
+        """
+            Generate a new access token if refresh token cookie is present
+        """
         user_id = decode_token(
             self.refresh_token, "refresh") if self.refresh_token is not None else None
         user = self.session.get(User, user_id) if user_id is not None else None
@@ -43,6 +46,10 @@ class AuthService:
         return Token(access_token=create_access_token(user.id))
 
     def authenticate(self, email: str, password: str) -> Token | None:
+        """
+            Authenticate a user via email + password, 
+            set refresh token cookie, and generate access token
+        """
         user = self.session.exec(
             select(User).where(User.email == email.lower())
         ).first()
@@ -54,6 +61,10 @@ class AuthService:
         return Token(access_token=create_access_token(user_id=user.id))
 
     def logout(self) -> None:
+        """
+            Delete the refresh token cookie so no subsequent request
+            can generate a new access token
+        """
         self.response.delete_cookie("refresh_token", path="/v1/auth")
 
 

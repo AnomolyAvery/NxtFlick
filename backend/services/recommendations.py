@@ -27,11 +27,16 @@ class RecommendationService:
         self.redis = redis
 
     def weekly(self, user_id: int, watchlist: list[WatchlistSeed]) -> RecommendationsResponse:
+        """
+            Generate a weekly recomendation list 
+            for the user based off of their watchlist
+        """
+
         week = self._current_week()
         cache_key = f"recommendations:v2:{user_id}:{week}"
 
         cached = self.redis.get(cache_key)
-        if cached is not None:
+        if cached is not None:  # respond with pregenerated list until cache expires
             return RecommendationsResponse.model_validate_json(cached)
 
         if len(watchlist) >= MIN_WATCHLIST_ITEMS:
@@ -40,6 +45,8 @@ class RecommendationService:
                 response = RecommendationsResponse(
                     source="personalized", week=week, results=results
                 )
+
+                # Cache the generation, so subsequent requests don't regenerate list
                 self.redis.setex(cache_key, CACHE_TTL,
                                  response.model_dump_json())
                 return response
